@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>作品集模板</title>
+<!--
+  用法：整份复制到项目 build/ 目录，改文字与 assets 里的图，再用 scripts/print_pdf.py 出 PDF。
+  页面尺寸固定 A4（210×297mm），一页一个 <section class="page">。
+  详细组件说明见 references/design-system.md，排版硬约束见 references/pitfalls.md。
+-->
+<style>
+:root{
+  --ink:#17181A;--sub:#4A4E55;--grey:#83878E;--line:#E3DFD8;
+  --red:#C4161C;--navy:#141A26;--cream:#F5F2EC;--paper:#FFFFFF;
+  --sans:'Noto Sans SC','Microsoft YaHei',sans-serif;
+  --serif:'Noto Serif SC','Source Han Serif SC Heavy',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+@page{size:A4;margin:0;}
+html,body{background:#DDDAD4;}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;}
+
+/* ── 页面骨架 ───────────────────────────────── */
+.page{position:relative;width:210mm;height:297mm;background:var(--paper);
+  padding:13mm 17mm 11mm 21mm;overflow:hidden;display:flex;flex-direction:column;
+  page-break-after:always;break-after:page;}
+.page:last-child{page-break-after:auto;}
+.spine{position:absolute;left:0;top:0;width:7mm;height:297mm;background:var(--red);z-index:20;
+  display:flex;justify-content:center;padding-top:14mm;}
+.spine span{writing-mode:vertical-rl;color:#fff;font-size:5.4pt;letter-spacing:.22em;}
+.pg-head{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:6pt;letter-spacing:.05em;color:var(--grey);padding-bottom:2.6mm;border-bottom:.25pt solid var(--line);}
+.pg-head b{color:var(--red);font-weight:500;letter-spacing:.12em;}
+.pg-foot{position:absolute;left:21mm;right:17mm;bottom:7mm;display:flex;justify-content:space-between;
+  font-size:6pt;letter-spacing:.04em;color:var(--grey);}
+.dark{background:var(--navy);color:#fff;}
+.dark .pg-head{border-bottom-color:rgba(255,255,255,.18);color:rgba(255,255,255,.5);}
+.dark .pg-foot{color:rgba(255,255,255,.42);}
+
+/* ── 标题层级 ───────────────────────────────── */
+.sec{display:flex;align-items:baseline;gap:4mm;margin-top:6mm;}
+.sec .num{font-family:var(--serif);font-weight:900;font-size:24pt;line-height:.9;color:var(--red);letter-spacing:-.03em;}
+.sec .kick{font-size:6.4pt;letter-spacing:.1em;color:var(--grey);}
+h1{font-size:18.5pt;font-weight:700;letter-spacing:-.005em;line-height:1.3;margin-top:3mm;}
+.lede{font-size:8.2pt;line-height:1.85;color:var(--sub);margin-top:2.6mm;}
+.h4{font-size:6.4pt;letter-spacing:.1em;color:var(--red);font-weight:700;}
+
+/* ── 图片 ──────────────────────────────────── */
+img{display:block;}
+.ph{overflow:hidden;background:#F2F0EC;position:relative;}
+.ph img{width:100%;height:auto;}
+.ph.fit{height:66mm;}
+.ph.fit img{height:66mm;object-fit:cover;object-position:center;}
+.ph .mark{position:absolute;left:.5mm;right:.5mm;top:91.2%;bottom:1.2%;border:1pt solid #C4161C;pointer-events:none;}
+.cap{font-size:8.2pt;color:var(--sub);margin-top:1.8mm;line-height:1.62;}
+.qr.pin{position:absolute;right:3.2%;top:7.6%;border:.6pt solid #fff;box-shadow:0 0 0 .7pt rgba(23,24,26,.14);}
+
+/* ── 封面 ──────────────────────────────────── */
+.name{font-family:var(--serif);font-weight:900;font-size:47pt;line-height:1.02;margin-top:4mm;}
+.name-sub{font-size:9.4pt;color:var(--sub);margin-top:3mm;}
+.vol{display:flex;gap:3mm;margin-top:4.6mm;}
+.vol div{border-left:1.5mm solid var(--red);padding:1mm 4mm 1mm 3mm;background:var(--cream);}
+.vol span{display:block;font-size:6.8pt;letter-spacing:.14em;color:var(--grey);}
+.vol b{font-size:10.4pt;font-weight:700;}
+.claim{font-size:12.8pt;line-height:1.62;margin-top:5.4mm;font-weight:500;}
+.hero{width:210mm;margin-left:-21mm;margin-top:5mm;}
+.hero img{width:210mm;height:auto;display:block;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 74%,rgba(0,0,0,.55) 88%,rgba(0,0,0,.12) 97%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 74%,rgba(0,0,0,.55) 88%,rgba(0,0,0,.12) 97%,rgba(0,0,0,0) 100%);}
+.cover-bottom{margin-top:5mm;display:flex;justify-content:space-between;align-items:flex-end;gap:10mm;}
+.contact{font-size:9pt;line-height:1.9;color:var(--sub);}
+.contact .lab{font-size:7.2pt;letter-spacing:.14em;color:var(--grey);display:block;margin-bottom:1mm;}
+.contact .k{font-size:10.4pt;color:var(--ink);}
+.toc{text-align:right;font-size:8.8pt;line-height:1.92;color:var(--sub);}
+.toc .lab{font-size:7.2pt;letter-spacing:.14em;color:var(--red);display:block;margin-bottom:1mm;}
+.toc .lab.mt{margin-top:3mm;}
+.toc b{color:var(--ink);font-weight:500;}
+
+/* ── 数据条 ────────────────────────────────── */
+.stats{display:flex;margin-top:5mm;border-top:.6pt solid var(--ink);}
+.stats .s{flex:1;padding:2.8mm 3mm 1.6mm 0;}
+.stats .s + .s{border-left:.25pt solid var(--line);padding-left:3.4mm;}
+.stats .n{font-family:var(--serif);font-weight:900;font-size:18pt;letter-spacing:-.01em;}
+.stats .n small{font-size:9.4pt;font-weight:700;}
+.stats .t{font-size:6.6pt;color:var(--grey);letter-spacing:.06em;margin-top:.7mm;}
+
+/* ── 时间轴 ────────────────────────────────── */
+.tl{display:flex;flex-direction:column;gap:9.6mm;}
+.tl .row{display:flex;gap:5mm;}
+.tl .yr{width:23mm;flex:none;font-family:var(--serif);font-weight:700;font-size:10.2pt;color:var(--red);padding-top:.4mm;}
+.tl .body{border-left:.5pt solid var(--line);padding-left:5mm;}
+.tl .t{font-size:9.9pt;font-weight:700;}
+.tl .d{font-size:7.9pt;line-height:1.78;color:var(--sub);margin-top:1.2mm;}
+.tl .d2{font-size:9pt;line-height:1.7;color:var(--ink);font-weight:700;margin-top:2mm;}
+
+/* ── 三栏 / 横向卡片 ─────────────────────────── */
+.three{display:flex;gap:6mm;margin-top:4mm;}
+.three .box{flex:1;border-top:.6pt solid var(--ink);padding-top:3mm;}
+.box .h{display:flex;gap:3mm;align-items:baseline;}
+.box .i{font-family:var(--serif);font-weight:900;font-size:12pt;color:var(--red);line-height:1;}
+.box .t{font-size:9.6pt;font-weight:700;}
+.box .d{font-size:8.4pt;line-height:2;color:var(--sub);margin-top:2mm;}
+.panelwide{margin-top:auto;background:var(--cream);padding:7mm 6mm;display:flex;gap:8mm;align-items:center;}
+.panelwide .txt{flex:1;}
+.panelwide .d{font-size:8.2pt;line-height:1.95;color:var(--sub);margin-top:3mm;}
+
+.row6{display:flex;justify-content:space-between;align-items:flex-start;margin-top:4.6mm;}
+.card .cat{font-size:6.4pt;letter-spacing:.1em;color:var(--red);margin-top:1.4mm;font-weight:700;}
+.card .ti{font-size:8pt;line-height:1.55;font-weight:700;margin-top:.7mm;}
+
+/* ── 表格式作品清单 ─────────────────────────── */
+table{width:100%;border-collapse:collapse;margin-top:6.2mm;}
+th{font-size:6.3pt;letter-spacing:.12em;color:var(--grey);font-weight:400;text-align:left;padding-bottom:2.2mm;border-bottom:.5pt solid var(--ink);}
+th.r,td.r{text-align:right;width:18mm;}
+th:first-child{width:8mm;}
+td{font-size:8.9pt;padding:5mm 0;border-bottom:.25pt solid var(--line);}
+td.no{width:8mm;color:var(--red);font-family:var(--serif);font-weight:700;font-size:9.2pt;}
+.tnum{font-variant-numeric:tabular-nums;}
+
+/* ── 说明块 ────────────────────────────────── */
+.notes{width:210mm;margin:8mm 0 0 -21mm;background:var(--cream);padding:11mm 17mm 11mm 21mm;display:flex;gap:7mm;}
+.notes .n{flex:1;border-left:1.5mm solid var(--red);padding-left:3mm;}
+.notes .k{font-size:9.2pt;font-weight:700;letter-spacing:.02em;}
+.notes .d{font-size:8.2pt;line-height:1.74;color:var(--sub);margin-top:1.3mm;}
+.notes2{display:flex;gap:7mm;margin-top:4mm;}
+.notes2 .n{flex:1;border-left:1.5mm solid var(--red);padding-left:3mm;}
+.notes2 .k{font-size:8.4pt;font-weight:700;}
+.notes2 .d{font-size:7.1pt;line-height:1.7;color:var(--sub);margin-top:1.2mm;}
+
+/* ── 二维码 ────────────────────────────────── */
+.qr-row{display:flex;gap:4mm;margin-top:auto;padding-top:5mm;}
+.qr-item{flex:1;text-align:center;}
+.qr{background:#fff;display:flex;align-items:center;justify-content:center;
+  width:44mm;height:44mm;margin:0 auto;padding:1.4mm;}
+.qr img,.qr canvas{width:100%!important;height:100%!important;display:block;}
+.qr-cap{font-size:7.2pt;line-height:1.6;color:var(--sub);margin-top:1.4mm;}
+.qr-cap b{display:block;color:var(--ink);font-weight:700;font-size:7.9pt;}
+
+/* ── 竖列表 ────────────────────────────────── */
+.vrow{display:flex;align-items:center;gap:5mm;border-bottom:.25pt solid var(--line);padding:5.4mm 0;}
+.vrow .no{font-family:var(--serif);font-weight:900;font-size:11pt;color:var(--red);width:9mm;flex:none;}
+.vrow .tag{flex:none;width:15mm;font-size:5.6pt;letter-spacing:.1em;border:.25pt solid var(--line);text-align:center;padding:.9mm 0;color:var(--sub);}
+.vrow .ti{font-size:8.2pt;font-weight:500;flex:1;}
+.vrow .mk{font-size:6.4pt;color:var(--grey);flex:none;text-align:right;}
+
+.dark .lede{color:rgba(255,255,255,.7);}
+.dark .contact .k{color:#fff;}
+.dark .contact,.dark .toc{color:rgba(255,255,255,.55);}
+.dark .qr-cap{color:rgba(255,255,255,.45);}
+.dark .qr-cap b{color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- ═══ 封面 ═══ -->
+<section class="page">
+  <div class="pg-head"><span>年份 · 主办方 · 部门</span><b>面试作品</b></div>
+  <div class="name">姓名</div>
+  <div class="name-sub">学校 · 专业（学历）· 起止时间　现居城市</div>
+  <div class="vol">
+    <div><span>一志愿</span><b>部门 组别</b></div>
+    <div><span>二志愿</span><b>部门 组别</b></div>
+  </div>
+  <div class="claim">一句能概括全部经历的话，<br>分成两行写，不要形容词堆砌。</div>
+  <div class="hero" style="margin-top:11mm"><img src="assets/hero.jpg" alt=""></div>
+  <div style="font-size:9.6pt;line-height:1.65;color:var(--sub);margin-top:3mm">首图说明，写清时间、地点、我在做什么。</div>
+  <div class="cover-bottom">
+    <div class="contact">
+      <span class="lab">联系方式</span>
+      <span class="k">手机号</span><br>
+      邮箱<br>
+      平台 昵称　ID
+    </div>
+    <div class="toc">
+      <span class="lab">本册包含</span>
+      <b>第一类内容　第二类内容　第三类内容</b>
+      <span class="lab mt">补充说明</span>
+      一句话讲清这册的重点
+    </div>
+  </div>
+  <div class="pg-foot"><span>姓名 · 作品集</span><span>01 / 10</span></div>
+</section>
+
+<!-- ═══ 内容页 ═══ -->
+<section class="page">
+  <div class="spine"><span>02　栏目名</span></div>
+  <div class="pg-head"><span>年份 · 主办方 · 部门</span><b>面试作品</b></div>
+  <div class="sec" style="margin-top:6mm"><div class="kick" style="color:var(--red);letter-spacing:.12em">栏目　起止年份</div></div>
+  <h1>这一页讲什么</h1>
+  <div class="lede">两句导语，交代背景和我在这里承担的角色。</div>
+
+  <div class="h4" style="margin-top:4.6mm">小标题</div>
+  <div class="three">
+    <div class="box"><div class="h"><div class="i">01</div><div class="t">第一块</div></div>
+      <div class="d">正文。写做了什么、怎么做的、结果是什么。</div></div>
+    <div class="box"><div class="h"><div class="i">02</div><div class="t">第二块</div></div>
+      <div class="d">正文。</div></div>
+    <div class="box"><div class="h"><div class="i">03</div><div class="t">第三块</div></div>
+      <div class="d">正文。</div></div>
+  </div>
+
+  <div class="panelwide">
+    <div class="txt"><div class="h4">这一段要单独立住</div>
+      <div class="d">把最重要的一段经历单独拎出来，图配在右边。</div></div>
+    <div class="ph" style="width:62mm"><img src="assets/p1.jpg" alt=""></div>
+  </div>
+  <div class="pg-foot"><span>姓名 · 作品集</span><span>02 / 10</span></div>
+</section>
+
+<!-- ═══ 尾页（深色）═══ -->
+<section class="page dark">
+  <div class="spine" style="background:var(--red)"><span>END</span></div>
+  <div class="pg-head"><span>年份 · 主办方 · 部门</span><b>面试作品</b></div>
+  <div class="sec" style="margin-top:6mm"><div class="kick" style="color:rgba(255,255,255,.5);letter-spacing:.12em">档案与联系方式</div></div>
+  <h1 style="color:#fff">都能在这里找到</h1>
+
+  <div class="qr-row" style="margin-top:8mm">
+    <div class="qr-item">
+      <div class="qr"><div data-url="https://example.com" style="width:100%;height:100%"></div></div>
+      <div class="qr-cap"><b>网盘存档</b>全部文件与原始素材</div>
+    </div>
+    <div class="qr-item">
+      <div class="qr"><div data-url="https://example.com" style="width:100%;height:100%"></div></div>
+      <div class="qr-cap"><b>视频主页</b>按合集排列</div>
+    </div>
+    <div class="qr-item">
+      <div class="qr"><div data-url="https://example.com" style="width:100%;height:100%"></div></div>
+      <div class="qr-cap"><b>图文主页</b>持续更新</div>
+    </div>
+  </div>
+
+  <div class="cover-bottom" style="margin-top:auto">
+    <div class="contact">
+      <span class="lab">联系方式</span>
+      <span class="k">手机号</span><br>
+      邮箱
+    </div>
+    <div class="toc"><span class="lab">感谢阅读</span>欢迎随时联系</div>
+  </div>
+  <div class="pg-foot"><span>姓名 · 作品集</span><span>10 / 10</span></div>
+</section>
+
+<script src="qrcode.min.js"></script>
+<script>
+document.querySelectorAll('.qr [data-url]').forEach(function(el){
+  new QRCode(el,{text:el.dataset.url,width:700,height:700,correctLevel:QRCode.CorrectLevel.M});
+});
+</script>
+</body>
+</html>
